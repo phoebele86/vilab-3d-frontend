@@ -51,10 +51,10 @@ npm run dev -- --host    # mở cho điện thoại cùng Wi-Fi
 | `/` | Trang chủ với phòng thí nghiệm 3D |
 | `/lab` | Danh sách bài học đã có mô hình 3D (đọc từ API) |
 | `/lessons/<slug>` | Mô hình 3D của một bài, ví dụ `/lessons/9-physics-8` (thấu kính), `/lessons/8-chemistry-2` (phản ứng), `/lessons/8-biology-33` (tim) |
-| `/lessons/9-physics-8?d=15&f=10` | Mở mô phỏng thấu kính ở đúng thông số của một bài toán (`d`, `f`, `h`, `type=diverging`) |
+| `/lessons/9-physics-8?objectDistance=15&focalLength=10` | Mở mô phỏng ở đúng thông số của một bài toán (tên thông số của kịch bản) |
 | `/models/<đường-dẫn>` | Xem một file 3D bất kỳ, ví dụ `/models/biology/heart.glb` |
 
-Trang bài học chọn trình mô phỏng theo `kind` và `key` của mô hình trong bảng `models_3d` (xem `src/features/labs.tsx`).
+Trang bài học chọn engine theo `models_3d.engine` và kịch bản theo `models_3d.scenario` (xem `src/engines/index.tsx`).
 
 ## Cấu trúc thư mục
 
@@ -66,11 +66,8 @@ src/
 │   ├── lab/       # Cảnh 3D trên trang chủ
 │   ├── layout/    # Header, footer, logo, LabShell
 │   └── viewer/    # ModelViewer
-├── features/
-│   ├── physics/lens/        # Mô phỏng thấu kính
-│   ├── chemistry/           # Trình xem phân tử, mô phỏng phản ứng
-│   ├── biology/organ/       # Trình xem cơ quan (tim, phổi)
-│   └── labs.tsx             # models_3d → trình mô phỏng
+├── engines/       # 4 engine dùng chung: model, structure, simulation, timeline
+├── features/      # <môn>/<gói>/<kịch bản>: kịch bản cắm vào engine (optics, mechanics, reactions…)
 ├── data/          # Nội dung tĩnh (môn học, lộ trình)
 ├── hooks/         # useLessons, useLocalizedText, usePrefersReducedMotion
 ├── i18n/          # khởi tạo i18next, đổi và lưu ngôn ngữ
@@ -82,6 +79,24 @@ src/
 ├── App.tsx        # Router
 └── main.tsx
 ```
+
+## Engine 3D
+
+| Engine | Dùng cho | Kịch bản cần cung cấp |
+| --- | --- | --- |
+| `model` | File GLB có bộ phận (tim, phổi, tế bào…) | Không cần code, chỉ file GLB và nhãn trong YAML |
+| `structure` | Nguyên tử, phân tử, mạng tinh thể, polymer | Component dùng `StructureStage` + `StructureModel` |
+| `simulation` | Mô phỏng có thông số (quang học, cơ học, điện…) | `parameters`, `presets`, `getReadouts`, `timeModel`, `Scene` |
+| `timeline` | Quá trình theo giai đoạn (phản ứng, nguyên phân…) | `stages`, `Scene`, tuỳ chọn `Panel`, `Details` |
+
+Thêm một kịch bản mới:
+
+1. Tạo thư mục `src/features/<môn>/<gói>/<kịch-bản>/` với phần tính toán là hàm thuần (kèm `*.test.ts`) và `Scene`.
+2. Khai báo kịch bản trong `index.ts` của gói và chữ `vi`/`en` trong `locale.ts` của gói, dưới đúng id kịch bản.
+3. Gắn vào bài học trong `vilab-3d-backend/data/curriculum/grade-*.yaml` (`engine`, `scenario`, `config`) rồi chạy
+   `python -m scripts.seed_curriculum`.
+
+`npm test` có kiểm tra mọi kịch bản đều đủ chữ cho thông số, trường hợp, kết quả, đồ thị và giai đoạn.
 
 ## Đa ngôn ngữ
 

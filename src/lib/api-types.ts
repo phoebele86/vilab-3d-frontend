@@ -181,10 +181,12 @@ export interface components {
             /** Key */
             key: string;
             /**
-             * Kind
+             * Engine
              * @enum {string}
              */
-            kind: "glb" | "molecule" | "simulation";
+            engine: "model" | "structure" | "simulation" | "timeline";
+            /** Scenario */
+            scenario: string | null;
             name: components["schemas"]["LocalizedText"];
             /** Path */
             path: string | null;

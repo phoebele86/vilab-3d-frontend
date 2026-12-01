@@ -30,17 +30,17 @@ export const useChemistryErrorMessage = () => {
     const detail = getApiFailure(error)?.detail
     switch (detail?.code) {
       case 'invalid_formula':
-        return t('reaction.errors.invalidFormula', { formula: String(detail.formula) })
+        return t('scenarios.reaction.errors.invalidFormula', { formula: String(detail.formula) })
       case 'invalid_equation':
-        return t('reaction.errors.invalidEquation')
+        return t('scenarios.reaction.errors.invalidEquation')
       case 'unbalanceable':
-        return t('reaction.errors.unbalanceable')
+        return t('scenarios.reaction.errors.unbalanceable')
       case 'unknown_molecule': {
         const formulas = Array.isArray(detail.formulas) ? detail.formulas.join(', ') : detail.formula
-        return t('reaction.errors.unknownMolecule', { formulas: String(formulas) })
+        return t('scenarios.reaction.errors.unknownMolecule', { formulas: String(formulas) })
       }
       default:
-        return t('reaction.errors.fallback')
+        return t('scenarios.reaction.errors.fallback')
     }
   }
 }

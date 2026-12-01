@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
-import { renderLab } from '@/features/labs'
+import { renderLab } from '@/engines'
 import { useLesson } from '@/hooks/useLessons'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import { getApiFailure } from '@/lib/api'

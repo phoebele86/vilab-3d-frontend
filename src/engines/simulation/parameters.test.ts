@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+
+import { resolveParameterValues } from '@/engines/simulation/parameters'
+import type { Parameter } from '@/engines/simulation/types'
+
+const PARAMETERS: Parameter[] = [
+  { type: 'number', key: 'mass', min: 0.1, max: 2, step: 0.1, defaultValue: 0.5, unit: 'kg' },
+  { type: 'choice', key: 'surface', options: ['wood', 'ice'], defaultValue: 'wood' },
+  { type: 'toggle', key: 'showForces', defaultValue: false },
+]
+
+describe('resolveParameterValues', () => {
+  it('uses defaults when nothing else is given', () => {
+    expect(resolveParameterValues(PARAMETERS, {}, new URLSearchParams())).toEqual({
+      mass: 0.5,
+      surface: 'wood',
+      showForces: false,
+    })
+  })
+
+  it('lets the URL override the lesson config', () => {
+    const values = resolveParameterValues(
+      PARAMETERS,
+      { mass: 1, surface: 'ice' },
+      new URLSearchParams('mass=1.5&showForces=true'),
+    )
+    expect(values).toEqual({ mass: 1.5, surface: 'ice', showForces: true })
+  })
+
+  it('clamps numbers and ignores unknown choices', () => {
+    const values = resolveParameterValues(PARAMETERS, { mass: 99, surface: 'glass' }, new URLSearchParams())
+    expect(values).toEqual({ mass: 2, surface: 'wood', showForces: false })
+  })
+})
