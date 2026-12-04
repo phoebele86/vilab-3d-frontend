@@ -7,7 +7,7 @@ import { ModelScene } from '@/engines/model/ModelScene'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import type { LabProps } from '@/types/lab'
 
-export const ModelLab = ({ model, lessonLabel, toolbar }: LabProps) => {
+export const ModelLab = ({ model, lessonLabel, toolbar, assistant }: LabProps) => {
   const { t } = useTranslation()
   const localize = useLocalizedText()
   const [selected, setSelected] = useState<string | null>(null)
@@ -69,6 +69,7 @@ export const ModelLab = ({ model, lessonLabel, toolbar }: LabProps) => {
       title={localize(model.name)}
       lessonLabel={lessonLabel}
       toolbar={toolbar}
+      assistant={assistant}
       scene={
         <ModelScene
           path={model.path}

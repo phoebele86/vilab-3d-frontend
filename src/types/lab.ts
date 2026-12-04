@@ -7,4 +7,5 @@ export type LabProps = {
   lessonLabel: string
   // Lets the lesson page switch between several models of the same lesson
   toolbar?: ReactNode
+  assistant?: ReactNode
 }

@@ -13,3 +13,7 @@ export type MoleculeStructure = Schemas['MoleculeStructure']
 export type ReactionDetail = Schemas['ReactionDetail']
 export type Vector3Tuple = Schemas['Vector3']
 export type BondTuple = Schemas['Bond']
+export type ChatRequest = Schemas['ChatRequest']
+export type ChatTurn = Schemas['ChatTurn']
+export type ChatMode = NonNullable<ChatRequest['mode']>
+export type ChatLanguage = NonNullable<ChatRequest['language']>

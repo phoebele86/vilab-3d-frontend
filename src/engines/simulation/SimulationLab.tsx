@@ -23,7 +23,13 @@ const SectionTitle = ({ children }: { children: string }) => (
   <h2 className="mt-0 mb-3 text-lg font-bold text-purple-ink">{children}</h2>
 )
 
-export const SimulationLab = ({ scenario, model, lessonLabel, toolbar }: LabProps & { scenario: SimulationScenario }) => {
+export const SimulationLab = ({
+  scenario,
+  model,
+  lessonLabel,
+  toolbar,
+  assistant,
+}: LabProps & { scenario: SimulationScenario }) => {
   const { t } = useTranslation()
   const { text } = useScenarioText(scenario.id)
   const localize = useLocalizedText()
@@ -104,6 +110,13 @@ export const SimulationLab = ({ scenario, model, lessonLabel, toolbar }: LabProp
   )
 
   return (
-    <LabShell title={localize(model.name)} lessonLabel={lessonLabel} toolbar={toolbar} scene={scene} panel={panel} />
+    <LabShell
+      title={localize(model.name)}
+      lessonLabel={lessonLabel}
+      toolbar={toolbar}
+      assistant={assistant}
+      scene={scene}
+      panel={panel}
+    />
   )
 }

@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE ?? '/api/v1'
+export const API_BASE = import.meta.env.VITE_API_BASE ?? '/api/v1'
 
 export type ApiErrorDetail = {
   code?: string
@@ -10,17 +10,21 @@ export type ApiFailure = {
   detail: ApiErrorDetail | null
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
+
+export const createApiError = (failure: ApiFailure) =>
+  new Error(`API request failed with status ${failure.status}`, { cause: failure })
+
+export const readApiError = async (response: Response) => {
+  const body: unknown = await response.json().catch(() => null)
+  const detail = isRecord(body) && isRecord(body.detail) ? body.detail : null
+  return createApiError({ status: response.status, detail })
+}
 
 const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const response = await fetch(`${API_BASE}${path}`, init)
-  if (!response.ok) {
-    const body: unknown = await response.json().catch(() => null)
-    const detail = isRecord(body) && isRecord(body.detail) ? body.detail : null
-    const cause: ApiFailure = { status: response.status, detail }
-    throw new Error(`API request failed with status ${response.status}`, { cause })
-  }
+  if (!response.ok) throw await readApiError(response)
   return response.json() as Promise<T>
 }
 

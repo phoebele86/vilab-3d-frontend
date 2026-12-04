@@ -9,6 +9,7 @@ import { useSimulationClock } from '@/engines/simulation/clockStore'
 import type { SimulationSceneProps } from '@/engines/simulation/types'
 import {
   DURATION_SECONDS,
+  getLostEnergy,
   getMechanicalEnergy,
   getPendulumState,
   toPendulumSetup,
@@ -50,6 +51,7 @@ export const PendulumEnergyScene = ({ values }: SimulationSceneProps) => {
   const arm = useRef<Group>(null)
   const kineticBar = useRef<Mesh>(null)
   const potentialBar = useRef<Mesh>(null)
+  const lostBar = useRef<Mesh>(null)
   const startAngle = toRadians(setup.startAngleDegrees)
   const bobRadius = 0.06 + 0.07 * setup.mass
 
@@ -66,6 +68,7 @@ export const PendulumEnergyScene = ({ values }: SimulationSceneProps) => {
     }
     setBar(kineticBar.current, state.kineticEnergy / energy)
     setBar(potentialBar.current, state.potentialEnergy / energy)
+    setBar(lostBar.current, getLostEnergy(setup, state) / energy)
   })
 
   return (
@@ -103,6 +106,9 @@ export const PendulumEnergyScene = ({ values }: SimulationSceneProps) => {
         label={t('scenarios.pendulum-energy.labels.potential')}
         barRef={potentialBar}
       />
+      {setup.damping > 0 && (
+        <EnergyBar x={BAR_X + 0.9} color="#e0857f" label={t('scenarios.pendulum-energy.labels.lost')} barRef={lostBar} />
+      )}
     </group>
   )
 }

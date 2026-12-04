@@ -10,7 +10,13 @@ import { useAnimationFrame } from '@/hooks/useAnimationFrame'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import type { LabProps } from '@/types/lab'
 
-export const TimelineLab = ({ scenario, model, lessonLabel, toolbar }: LabProps & { scenario: TimelineScenario }) => {
+export const TimelineLab = ({
+  scenario,
+  model,
+  lessonLabel,
+  toolbar,
+  assistant,
+}: LabProps & { scenario: TimelineScenario }) => {
   const { t } = useTranslation()
   const localize = useLocalizedText()
   const isPlaying = useTimelinePlayback((state) => state.isPlaying)
@@ -39,6 +45,7 @@ export const TimelineLab = ({ scenario, model, lessonLabel, toolbar }: LabProps 
       title={localize(model.name)}
       lessonLabel={lessonLabel}
       toolbar={toolbar}
+      assistant={assistant}
       scene={<Scene config={model.config} />}
       panel={panel}
     />

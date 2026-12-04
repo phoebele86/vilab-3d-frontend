@@ -1,12 +1,16 @@
 import { Segmented } from 'antd'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
 import { renderLab } from '@/engines'
 import { useLesson } from '@/hooks/useLessons'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
+import { useServerErrorMessage } from '@/hooks/useServerErrorMessage'
 import { getApiFailure } from '@/lib/api'
+
+// Markdown and KaTeX are heavy, so the chat loads in its own chunk when its tab is first opened.
+const ChatPanel = lazy(() => import('@/components/chat/ChatPanel').then((module) => ({ default: module.ChatPanel })))
 
 const BoardMessage = ({ text }: { text: string }) => {
   const { t } = useTranslation()
@@ -27,12 +31,12 @@ export const LessonPage = () => {
   const { slug = '' } = useParams()
   const { data: lesson, error, isPending } = useLesson(slug)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const isMissing = getApiFailure(error)?.status === 404
+  const serverErrorMessage = useServerErrorMessage(Boolean(error) && !isMissing)
 
   if (isPending) return <BoardMessage text={t('common.loadingLesson')} />
-  if (error) {
-    const isMissing = getApiFailure(error)?.status === 404
-    return <BoardMessage text={isMissing ? t('common.lessonNotFound') : t('common.serverUnavailable')} />
-  }
+  if (isMissing) return <BoardMessage text={t('common.lessonNotFound')} />
+  if (error) return <BoardMessage text={serverErrorMessage ?? t('common.loadingLesson')} />
 
   const model = lesson.models.find(({ key }) => key === selectedKey) ?? lesson.models.at(0)
   if (!model) return <BoardMessage text={t('common.noModels')} />
@@ -54,6 +58,11 @@ export const LessonPage = () => {
       title: localize(lesson.title),
     }),
     toolbar,
+    assistant: (
+      <Suspense fallback={<p className="m-0 px-5 py-4 text-ink-soft lg:px-6">{t('chat.loading')}</p>}>
+        <ChatPanel lessonSlug={lesson.slug} modelKey={model.key} />
+      </Suspense>
+    ),
   })
   return lab ?? <BoardMessage text={t('common.labUnavailable', { name: localize(model.name) })} />
 }

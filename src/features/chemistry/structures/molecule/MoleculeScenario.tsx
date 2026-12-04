@@ -15,7 +15,7 @@ import type { LabProps } from '@/types/lab'
 const readFormulas = (config: Record<string, unknown>) =>
   Array.isArray(config.formulas) ? config.formulas.filter((item): item is string => typeof item === 'string') : []
 
-export const MoleculeScenario = ({ model, lessonLabel, toolbar }: LabProps) => {
+export const MoleculeScenario = ({ model, lessonLabel, toolbar, assistant }: LabProps) => {
   const { t } = useTranslation()
   const localize = useLocalizedText()
   const getErrorMessage = useChemistryErrorMessage()
@@ -67,6 +67,13 @@ export const MoleculeScenario = ({ model, lessonLabel, toolbar }: LabProps) => {
   )
 
   return (
-    <LabShell title={localize(model.name)} lessonLabel={lessonLabel} toolbar={toolbar} scene={scene} panel={panel} />
+    <LabShell
+      title={localize(model.name)}
+      lessonLabel={lessonLabel}
+      toolbar={toolbar}
+      assistant={assistant}
+      scene={scene}
+      panel={panel}
+    />
   )
 }

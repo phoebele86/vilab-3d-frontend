@@ -8,6 +8,7 @@ import { Logo } from '@/components/layout/Logo'
 import { SUBJECTS } from '@/data/subjects'
 import { useLessonsWithModels } from '@/hooks/useLessons'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
+import { useServerErrorMessage } from '@/hooks/useServerErrorMessage'
 import { boardTheme } from '@/theme/antdTheme'
 import type { LessonSummary } from '@/types/api'
 
@@ -57,6 +58,7 @@ const GradeTree = ({ lessons }: { lessons: LessonSummary[] }) => {
 export const LabIndexPage = () => {
   const { t } = useTranslation()
   const { data: lessons, isPending, error } = useLessonsWithModels()
+  const serverErrorMessage = useServerErrorMessage(Boolean(error))
 
   return (
     <div className="min-h-dvh">
@@ -78,7 +80,7 @@ export const LabIndexPage = () => {
           </SectionHeading>
 
           {isPending && <p className="mt-10 font-chalk text-xl text-ink-soft">{t('labIndex.loading')}</p>}
-          {error && <p className="mt-10 text-ink">{t('labIndex.serverError')}</p>}
+          {serverErrorMessage && <p className="mt-10 text-ink">{serverErrorMessage}</p>}
 
           {lessons && (
             <div className="mt-12 grid gap-10 md:grid-cols-3">
