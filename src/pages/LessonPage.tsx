@@ -1,5 +1,5 @@
 import { Segmented } from 'antd'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
@@ -8,6 +8,7 @@ import { useLesson } from '@/hooks/useLessons'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import { useServerErrorMessage } from '@/hooks/useServerErrorMessage'
 import { getApiFailure } from '@/lib/api'
+import { useLabStore } from '@/stores/labStore'
 
 const ChatPanel = lazy(() => import('@/components/chat/ChatPanel').then((module) => ({ default: module.ChatPanel })))
 
@@ -30,6 +31,8 @@ export const LessonPage = () => {
   const { slug = '' } = useParams()
   const { data: lesson, error, isPending } = useLesson(slug)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+
+  useEffect(() => () => useLabStore.getState().resetAside(), [slug])
   const isMissing = getApiFailure(error)?.status === 404
   const serverErrorMessage = useServerErrorMessage(Boolean(error) && !isMissing)
 

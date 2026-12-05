@@ -8,8 +8,10 @@ import { PARTICLE_COLORS } from '@/engines/structure/bohrLayout'
 import { StructureStage } from '@/engines/structure/StructureStage'
 import { readBohrAtomConfig } from '@/features/chemistry/structures/bohr-atom/bohrAtomConfig'
 import { ElementPicker } from '@/features/chemistry/structures/bohr-atom/ElementPicker'
+import { useLabAction } from '@/hooks/useLabAction'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { usePublishLabContext } from '@/hooks/usePublishLabContext'
 import type { LabProps } from '@/types/lab'
 
 type CountRow = {
@@ -35,6 +37,19 @@ export const BohrAtomScenario = ({ model, lessonLabel, toolbar, assistant }: Lab
   const atom = getAtom(picked && elements.includes(picked) ? picked : initialSymbol)
   const counts = getAtomCounts(atom)
   const name = t(`scenarios.bohr-atom.elements.${atom.symbol}`)
+
+  usePublishLabContext({
+    parameters: [
+      { key: 'element', label: t('scenarios.bohr-atom.choose'), kind: 'choice', value: atom.symbol, options: [...elements] },
+    ],
+    readouts: COUNT_ROWS.map(({ key }) => ({ key, label: t(`scenarios.bohr-atom.counts.${key}`), value: counts[key] })),
+  })
+
+  useLabAction((action) => {
+    if (action.name !== 'set_parameters') return
+    const requested = elements.find((symbol) => symbol === action.values.element)
+    if (requested) setPicked(requested)
+  })
 
   const scene = (
     <StructureStage fitKey={`shells-${counts.shellCount}`} margin={1.25} autoRotate={false}>

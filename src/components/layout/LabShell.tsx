@@ -1,9 +1,10 @@
 import { ConfigProvider, Segmented } from 'antd'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
+import { useLabStore, type AsideTab } from '@/stores/labStore'
 import { boardTheme } from '@/theme/antdTheme'
 
 type LabShellProps = {
@@ -15,13 +16,10 @@ type LabShellProps = {
   assistant?: ReactNode
 }
 
-type AsideTab = 'lab' | 'assistant'
-
 export const LabShell = ({ title, lessonLabel, toolbar, scene, panel, assistant }: LabShellProps) => {
   const { t } = useTranslation()
-  const [{ tab, hasOpenedAssistant }, setAside] = useState({ tab: 'lab' as AsideTab, hasOpenedAssistant: false })
-  const selectTab = (next: AsideTab) =>
-    setAside((current) => ({ tab: next, hasOpenedAssistant: current.hasOpenedAssistant || next === 'assistant' }))
+  const { tab, hasOpenedAssistant } = useLabStore((state) => state.aside)
+  const selectTab = useLabStore((state) => state.selectAsideTab)
 
   return (
     <div className="bg-board flex min-h-dvh flex-col text-chalk lg:h-dvh">

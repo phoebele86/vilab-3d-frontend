@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getApiFailure } from '@/lib/api'
@@ -25,9 +24,6 @@ const toLanguage = (language: string): ChatLanguage => (language.startsWith('en'
 export const useChatStream = ({ lessonSlug, modelKey }: UseChatStreamOptions) => {
   const { t, i18n } = useTranslation()
   const thread = useChatStore((state) => state.threads[lessonSlug] ?? EMPTY_THREAD)
-  const controllerRef = useRef<AbortController | null>(null)
-
-  useEffect(() => () => controllerRef.current?.abort(), [])
 
   const requestReply = async (mode: ChatMode) => {
     const store = useChatStore.getState()
@@ -36,8 +32,7 @@ export const useChatStream = ({ lessonSlug, modelKey }: UseChatStreamOptions) =>
       .map(({ role, content }) => ({ role, content }))
     const replyId = crypto.randomUUID()
     const controller = new AbortController()
-    controllerRef.current = controller
-    store.startReply(lessonSlug, { id: replyId, role: 'assistant', content: '', mode })
+    store.startReply(lessonSlug, { id: replyId, role: 'assistant', content: '', mode }, controller)
     const lab = useLabStore.getState()
 
     try {
@@ -71,12 +66,14 @@ export const useChatStream = ({ lessonSlug, modelKey }: UseChatStreamOptions) =>
   }
 
   return {
-    ...thread,
+    messages: thread.messages,
+    failure: thread.failure,
+    isStreaming: thread.controller !== null,
     send: (content: string) => ask(content, 'guide'),
     showSolution: () => ask(t('chat.solutionRequest'), 'solution'),
     retry: () => {
       if (thread.failure) void requestReply(thread.failure.mode)
     },
-    stop: () => controllerRef.current?.abort(),
+    stop: () => thread.controller?.abort(),
   }
 }

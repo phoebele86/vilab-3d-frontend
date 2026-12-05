@@ -16,21 +16,21 @@ export type ChatFailure = {
 
 export type ChatThread = {
   messages: ChatMessage[]
-  isStreaming: boolean
+  controller: AbortController | null
   failure: ChatFailure | null
 }
 
 type ChatState = {
   threads: Record<string, ChatThread>
   addMessage: (threadKey: string, message: ChatMessage) => void
-  startReply: (threadKey: string, reply: ChatMessage) => void
+  startReply: (threadKey: string, reply: ChatMessage, controller: AbortController) => void
   appendToReply: (threadKey: string, replyId: string, text: string) => void
   setReplySources: (threadKey: string, replyId: string, sources: ChatSource[]) => void
   finishReply: (threadKey: string, replyId: string) => void
   failReply: (threadKey: string, replyId: string, failure: ChatFailure) => void
 }
 
-export const EMPTY_THREAD: ChatThread = { messages: [], isStreaming: false, failure: null }
+export const EMPTY_THREAD: ChatThread = { messages: [], controller: null, failure: null }
 
 export const useChatStore = create<ChatState>()((set) => {
   const updateThread = (threadKey: string, update: (thread: ChatThread) => ChatThread) =>
@@ -45,10 +45,10 @@ export const useChatStore = create<ChatState>()((set) => {
     threads: {},
     addMessage: (threadKey, message) =>
       updateThread(threadKey, (thread) => ({ ...thread, messages: [...thread.messages, message], failure: null })),
-    startReply: (threadKey, reply) =>
+    startReply: (threadKey, reply, controller) =>
       updateThread(threadKey, (thread) => ({
         messages: [...thread.messages, reply],
-        isStreaming: true,
+        controller,
         failure: null,
       })),
     appendToReply: (threadKey, replyId, text) =>
@@ -59,12 +59,12 @@ export const useChatStore = create<ChatState>()((set) => {
       updateThread(threadKey, (thread) => ({
         ...thread,
         messages: thread.messages.filter(({ id, content }) => id !== replyId || content),
-        isStreaming: false,
+        controller: null,
       })),
     failReply: (threadKey, replyId, failure) =>
       updateThread(threadKey, (thread) => ({
         messages: thread.messages.filter(({ id }) => id !== replyId),
-        isStreaming: false,
+        controller: null,
         failure,
       })),
   }
