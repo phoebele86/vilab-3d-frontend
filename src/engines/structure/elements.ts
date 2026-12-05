@@ -1,6 +1,5 @@
 type ElementStyle = {
   color: string
-  // Ball-and-stick display radius in Å, smaller than the van der Waals radius so bonds stay visible
   radius: number
   name: string
 }

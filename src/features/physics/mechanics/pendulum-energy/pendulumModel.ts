@@ -9,7 +9,6 @@ export type PendulumSetup = {
   length: number
   mass: number
   startAngleDegrees: number
-  // Linear drag coefficient b in θ'' = -(g/L)·sin θ - b·θ', in 1/s; 0 means no energy is lost.
   damping: number
 }
 
@@ -32,7 +31,6 @@ type Trajectory = { angles: Float64Array; angularSpeeds: Float64Array }
 
 const trajectories = new Map<string, Trajectory>()
 
-// RK4 on θ'' = -(g/L)·sin θ - b·θ'; the swing is not small-angle, so there is no closed form to use instead.
 const integrate = (length: number, startAngle: number, damping: number, durationSeconds: number): Trajectory => {
   const steps = Math.ceil(durationSeconds / STEP_SECONDS) + 1
   const angles = new Float64Array(steps)
@@ -85,7 +83,6 @@ export const getPendulumState = (setup: PendulumSetup, time: number, durationSec
 export const getMechanicalEnergy = ({ length, mass, startAngleDegrees }: PendulumSetup) =>
   mass * GRAVITY * length * (1 - Math.cos(toRadians(startAngleDegrees)))
 
-// Read from the trajectory because drag lowers the top speed below the energy-conservation value.
 export const getMaxSpeed = (setup: PendulumSetup, durationSeconds: number) =>
   getTrajectory(setup, durationSeconds).angularSpeeds.reduce((max, omega) => Math.max(max, Math.abs(omega)), 0) *
   setup.length

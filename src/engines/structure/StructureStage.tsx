@@ -5,13 +5,13 @@ import { SceneCanvas } from '@/components/common/SceneCanvas'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 type StructureStageProps = {
-  // Changing the fit key re-frames the camera around new content.
   fitKey: string
   margin?: number
+  autoRotate?: boolean
   children: ReactNode
 }
 
-export const StructureStage = ({ fitKey, margin = 2.2, children }: StructureStageProps) => {
+export const StructureStage = ({ fitKey, margin = 2.2, autoRotate = true, children }: StructureStageProps) => {
   const reducedMotion = usePrefersReducedMotion()
 
   return (
@@ -21,7 +21,7 @@ export const StructureStage = ({ fitKey, margin = 2.2, children }: StructureStag
       <Bounds key={fitKey} fit clip margin={margin}>
         {children}
       </Bounds>
-      <OrbitControls makeDefault autoRotate={!reducedMotion} autoRotateSpeed={1.2} enablePan={false} />
+      <OrbitControls makeDefault autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={1.2} enablePan={false} />
     </SceneCanvas>
   )
 }

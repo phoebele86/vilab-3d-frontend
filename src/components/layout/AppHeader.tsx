@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: '#how-it-works', labelKey: 'nav.howItWorks' },
 ] as const
 
-// Rendered on the chalkboard, so it expects to be wrapped in boardTheme
 export const AppHeader = () => {
   const { t } = useTranslation()
 

@@ -3,7 +3,6 @@ import { useRef } from 'react'
 import type { Group } from 'three'
 
 const GRAVITY = 9.8
-// One scene unit equals one metre, so the period is 2π√(L/g) ≈ 2.5 s
 const LENGTH = 1.6
 const PIVOT_Y = 2.3
 const START_ANGLE = 0.55
@@ -18,7 +17,6 @@ export const PhysicsStation = () => {
   useFrame((_, delta) => {
     const step = Math.min(delta, 1 / 30) / SUBSTEPS
     const state = motion.current
-    // Semi-implicit Euler on θ'' = -(g/L)·sin θ keeps the swing energy stable
     for (let i = 0; i < SUBSTEPS; i++) {
       state.omega += -(GRAVITY / LENGTH) * Math.sin(state.theta) * step
       state.theta += state.omega * step
@@ -28,7 +26,6 @@ export const PhysicsStation = () => {
 
   return (
     <group>
-      {/* Posts run along z so the bob swings sideways without hitting them */}
       {[-0.7, 0.7].map((z) => (
         <mesh key={z} position={[0, PIVOT_Y / 2, z]} castShadow>
           <cylinderGeometry args={[0.04, 0.05, PIVOT_Y, 16]} />

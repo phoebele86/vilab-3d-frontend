@@ -12,7 +12,6 @@ export const useMolecule = (formula: string | null) =>
     staleTime: Infinity,
   })
 
-// The backend caches balanced reactions, so a POST here is a safe, repeatable read.
 export const useReaction = (equation: string | null) =>
   useQuery({
     queryKey: ['reaction', equation],
@@ -22,7 +21,6 @@ export const useReaction = (equation: string | null) =>
     retry: false,
   })
 
-// Maps the backend's stable error codes to messages in the current language.
 export const useChemistryErrorMessage = () => {
   const { t } = useTranslation()
 

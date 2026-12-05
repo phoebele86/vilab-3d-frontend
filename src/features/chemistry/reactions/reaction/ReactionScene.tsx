@@ -18,7 +18,6 @@ import type { BondTuple, ReactionDetail, Vector3Tuple } from '@/types/api'
 const getCentre = (points: Vector3Tuple[]): Vector3Tuple =>
   [0, 1, 2].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length) as Vector3Tuple
 
-// Every moving atom keeps its reactant index; product bonds are re-indexed onto those atoms.
 const buildLayout = ({ left, right, mapping }: ReactionDetail) => {
   const targetOf = new Map(mapping.map(([from, to]) => [from, to]))
   const sourceOf = new Map(mapping.map(([from, to]) => [to, from]))
@@ -53,7 +52,6 @@ const ReactionAtoms = ({ reaction }: { reaction: ReactionDetail }) => {
   const layout = useMemo(() => buildLayout(reaction), [reaction])
   const positions = useMemo(() => layout.atoms.map(({ from }) => new Vector3(...from)), [layout])
   const [materials] = useState(createBondMaterials)
-  // Bond opacity changes every frame, so the materials are mutated through a ref.
   const materialsRef = useRef(materials)
   const atomRefs = useRef<(Mesh | null)[]>([])
   const reactantBondRefs = useRef<(Group | null)[]>([])
@@ -138,7 +136,6 @@ export const ReactionScene = () => {
   const equation = useReactionEquation((state) => state.equation)
   const { data: reaction, isFetching } = useReaction(equation)
 
-  // Every newly loaded reaction plays from the start.
   useEffect(() => {
     if (reaction) useTimelinePlayback.getState().restart()
   }, [reaction])

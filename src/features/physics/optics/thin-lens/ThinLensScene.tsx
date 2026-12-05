@@ -12,7 +12,6 @@ import {
 } from '@/features/physics/optics/thin-lens/lensOptics'
 import { RAY_COLORS } from '@/features/physics/optics/thin-lens/rayColors'
 
-// Scene units are centimetres, the same as the lens setup.
 const X_MIN = -50
 const X_MAX = 60
 const LENS_RADIUS = 14
@@ -50,7 +49,6 @@ const Arrow = ({ x, height, color, isGhost = false }: ArrowProps) => {
   const material = <meshStandardMaterial color={color} transparent={isGhost} opacity={isGhost ? 0.45 : 1} />
 
   return (
-    // A negative Y scale flips the arrow for inverted images.
     <group position={[x, 0, 0]} scale={[1, Math.sign(height) || 1, 1]}>
       <mesh position={[0, shaft / 2, 0]}>
         <cylinderGeometry args={[0.18, 0.18, shaft, 12]} />
@@ -87,7 +85,6 @@ export const ThinLensScene = ({ values }: SimulationSceneProps) => {
         <Line key={x} points={[[x, -0.5, 0], [x, 0.5, 0]]} color="#b9c4b8" lineWidth={1} />
       ))}
 
-      {/* Lathe revolves around Y; rotating it puts the optical axis along X. */}
       <mesh rotation={[0, 0, Math.PI / 2]}>
         <latheGeometry args={[profile, 64]} />
         <meshStandardMaterial

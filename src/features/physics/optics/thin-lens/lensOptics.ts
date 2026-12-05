@@ -3,7 +3,6 @@ import type { ParameterValues } from '@/engines/simulation/types'
 
 export type LensType = 'converging' | 'diverging'
 
-// All lengths in cm; the lens sits at x = 0 and the object stands on the left at x = -objectDistance.
 export type LensSetup = {
   lensType: LensType
   focalLength: number
@@ -23,7 +22,6 @@ export type Point = [number, number]
 export type Ray = {
   key: 'parallel' | 'center' | 'focal'
   path: Point[]
-  // Dashed backward extension that meets at a virtual image
   extension: Point[] | null
 }
 
@@ -49,7 +47,6 @@ export const toLensSetup = (values: ParameterValues): LensSetup => ({
 const getSignedFocalLength = ({ lensType, focalLength }: LensSetup) =>
   lensType === 'converging' ? focalLength : -focalLength
 
-// Thin lens equation 1/f = 1/d + 1/d'; no image forms when the object sits at the focal point.
 export const getLensImage = (setup: LensSetup): LensImage | null => {
   const f = getSignedFocalLength(setup)
   const d = setup.objectDistance
@@ -68,7 +65,6 @@ export const getObjectPosition = ({ focalLength, objectDistance }: LensSetup): O
   return ratio > 1 ? 'between-f-2f' : 'inside-f'
 }
 
-// Three principal rays from the object's tip, traced up to x = xMax.
 export const getPrincipalRays = (setup: LensSetup, image: LensImage | null, xMax: number): Ray[] => {
   const f = getSignedFocalLength(setup)
   const { objectDistance: d, objectHeight: h } = setup
@@ -77,7 +73,6 @@ export const getPrincipalRays = (setup: LensSetup, image: LensImage | null, xMax
     image && !image.isReal ? [from, [image.distance, image.height]] : null
 
   const rays: Ray[] = [
-    // Parallel to the axis, then through (or away from) the focal point: y = h(1 - x/f)
     { key: 'parallel', path: [tip, [0, h], [xMax, h * (1 - xMax / f)]], extension: backTo([0, h]) },
     { key: 'center', path: [tip, [0, 0], [xMax, (-h * xMax) / d]], extension: backTo([0, 0]) },
   ]

@@ -20,7 +20,6 @@ export const HomePage = () => {
       <HeroSection activeView={activeView} onSelect={setActiveView} />
 
       <main className="bg-notebook relative">
-        {/* Red margin line of a Vietnamese school notebook */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-10 hidden w-0.5 bg-margin/70 sm:block lg:left-16"

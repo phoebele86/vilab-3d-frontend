@@ -1,10 +1,12 @@
 import { Button, Slider, Switch } from 'antd'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LabShell } from '@/components/layout/LabShell'
-import { ModelScene } from '@/engines/model/ModelScene'
+import { ModelScene, type FocusRequest } from '@/engines/model/ModelScene'
+import { useLabAction } from '@/hooks/useLabAction'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
+import { usePublishLabContext } from '@/hooks/usePublishLabContext'
 import type { LabProps } from '@/types/lab'
 
 export const ModelLab = ({ model, lessonLabel, toolbar, assistant }: LabProps) => {
@@ -14,9 +16,18 @@ export const ModelLab = ({ model, lessonLabel, toolbar, assistant }: LabProps) =
   const [hovered, setHovered] = useState<string | null>(null)
   const [explode, setExplode] = useState(0)
   const [isIsolated, setIsIsolated] = useState(false)
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
   const { structures } = model
   const credit = typeof model.config.credit === 'string' ? model.config.credit : null
   const selectedLabel = structures.find(({ node }) => node === selected)?.label
+
+  usePublishLabContext(useMemo(() => ({ selected_structure: selected, parameters: [], readouts: [] }), [selected]))
+
+  useLabAction((action) => {
+    if (action.name !== 'highlight_structure') return
+    setSelected(action.node)
+    setFocusRequest((current) => ({ node: action.node, requestId: (current?.requestId ?? 0) + 1 }))
+  })
 
   if (!model.path) return null
 
@@ -78,6 +89,7 @@ export const ModelLab = ({ model, lessonLabel, toolbar, assistant }: LabProps) =
           hovered={hovered}
           explode={explode}
           isIsolated={isIsolated}
+          focusRequest={focusRequest}
           onHover={setHovered}
           onSelect={setSelected}
         />

@@ -23,9 +23,14 @@ const sseResponse = (...chunks: string[]) =>
 
 const readReply = async (response: Response) => {
   vi.stubGlobal('fetch', vi.fn(async () => response))
-  const deltas: string[] = []
-  await streamChat(REQUEST, { signal: new AbortController().signal, onDelta: (text) => deltas.push(text) })
-  return deltas
+  const received: string[] = []
+  await streamChat(REQUEST, {
+    signal: new AbortController().signal,
+    onDelta: (text) => received.push(text),
+    onSources: (sources) => received.push(`sources:${sources.map(({ number }) => number).join(',')}`),
+    onAction: (action) => received.push(`action:${action.name}`),
+  })
+  return received
 }
 
 const readFailureCode = async (response: Response) => {
@@ -46,6 +51,30 @@ describe('streamChat', () => {
     )
 
     expect(deltas).toEqual(['Tim ', 'có 4 ngăn.'])
+  })
+
+  it('hands over the sources before the first delta', async () => {
+    const source = { number: 1, lesson_slug: '8-biology-33', lesson_title: { vi: 'Máu' }, grade: 8, lesson_no: 33, heading: 'Tim' }
+    const received = await readReply(
+      sseResponse(
+        `event: sources\ndata: ${JSON.stringify({ sources: [source] })}\n\n`,
+        'event: delta\ndata: {"text": "Bốn ngăn [1]."}\n\nevent: done\ndata: {}\n\n',
+      ),
+    )
+
+    expect(received).toEqual(['sources:1', 'Bốn ngăn [1].'])
+  })
+
+  it('passes known actions on and skips ones this client does not understand', async () => {
+    const received = await readReply(
+      sseResponse(
+        'event: action\ndata: {"name": "highlight_structure", "node": "left-ventricle"}\n\n',
+        'event: action\ndata: {"name": "explode_everything"}\n\n',
+        'event: delta\ndata: {"text": "Đây là tâm thất trái."}\n\nevent: done\ndata: {}\n\n',
+      ),
+    )
+
+    expect(received).toEqual(['action:highlight_structure', 'Đây là tâm thất trái.'])
   })
 
   it('treats a stream that ends without "done" as interrupted', async () => {

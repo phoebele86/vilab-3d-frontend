@@ -9,14 +9,16 @@ import { LabShell } from '@/components/layout/LabShell'
 import { ClockControls } from '@/engines/simulation/ClockControls'
 import { useSimulationClock } from '@/engines/simulation/clockStore'
 import { ParameterControls } from '@/engines/simulation/ParameterControls'
-import { resolveParameterValues } from '@/engines/simulation/parameters'
+import { patchParameterValues, resolveParameterValues, toLabParameters } from '@/engines/simulation/parameters'
 import { ReadoutList } from '@/engines/simulation/ReadoutList'
 import { TimeSeriesChart } from '@/engines/simulation/TimeSeriesChart'
 import type { ParameterValues, SimulationScenario } from '@/engines/simulation/types'
 import { useScenarioText } from '@/engines/useScenarioText'
 import { useAnimationFrame } from '@/hooks/useAnimationFrame'
+import { useLabAction } from '@/hooks/useLabAction'
 import { useLocalizedText } from '@/hooks/useLocalizedText'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { usePublishLabContext } from '@/hooks/usePublishLabContext'
 import type { LabProps } from '@/types/lab'
 
 const SectionTitle = ({ children }: { children: string }) => (
@@ -40,7 +42,6 @@ export const SimulationLab = ({
   const isRunning = useSimulationClock((state) => state.isRunning)
   const { timeModel, presets = [] } = scenario
 
-  // A time-based run restarts whenever the setup changes.
   useEffect(() => {
     useSimulationClock.getState().reset()
   }, [values])
@@ -48,6 +49,19 @@ export const SimulationLab = ({
   useAnimationFrame((delta) => {
     if (timeModel) useSimulationClock.getState().advance(delta, timeModel.durationSeconds)
   }, isRunning && timeModel !== undefined)
+
+  const readouts = scenario.getReadouts?.(values)
+
+  usePublishLabContext({
+    parameters: toLabParameters(scenario.parameters, values, (key) => text(`parameters.${key}`)),
+    readouts: (readouts ?? []).map(({ key, value, unit }) => ({ key, label: text(`readouts.${key}`), value, unit })),
+  })
+
+  useLabAction((action) => {
+    if (action.name === 'set_parameters') {
+      setValues((current) => patchParameterValues(scenario.parameters, current, action.values))
+    }
+  })
 
   const updateValues = (patch: ParameterValues) => setValues((current) => ({ ...current, ...patch }))
   const activePreset = presets.find((preset) => preset.isActive(values))?.key
@@ -98,10 +112,10 @@ export const SimulationLab = ({
         </section>
       )}
 
-      {scenario.getReadouts && (
+      {readouts && (
         <section aria-live="polite">
           <SectionTitle>{t('engines.simulation.readouts')}</SectionTitle>
-          <ReadoutList scenarioId={scenario.id} readouts={scenario.getReadouts(values)} />
+          <ReadoutList scenarioId={scenario.id} readouts={readouts} />
         </section>
       )}
 

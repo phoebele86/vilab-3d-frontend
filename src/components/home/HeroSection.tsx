@@ -10,7 +10,6 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { boardTheme } from '@/theme/antdTheme'
 import type { LabView } from '@/types/subject'
 
-// Three.js is heavy, so the scene loads in its own chunk after the text
 const LabScene = lazy(() =>
   import('@/components/lab/LabScene').then((module) => ({ default: module.LabScene })),
 )
@@ -88,7 +87,6 @@ export const HeroSection = ({ activeView, onSelect }: HeroSectionProps) => {
       <ConfigProvider theme={boardTheme}>
         <AppHeader />
 
-        {/* Mobile order is intro → scene → controls so the camera move stays in view */}
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] px-4 pt-8 pb-8 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:gap-x-4 lg:pt-6 lg:pb-12">
           <div className="relative z-10 max-w-xl lg:col-start-1 lg:row-start-1 lg:self-end">
             <p className="m-0 inline-block -rotate-2 font-chalk text-xl text-chemistry chalk-glow">{t('hero.status')}</p>

@@ -8,7 +8,6 @@ import { getTimelineScenario } from '@/engines/timeline/registry'
 import { TimelineLab } from '@/engines/timeline/TimelineLab'
 import type { LabProps } from '@/types/lab'
 
-// models_3d.engine picks the engine, models_3d.scenario picks what it renders; null when the scenario is not built yet.
 export const renderLab = (props: LabProps): ReactNode => {
   const { engine, scenario: scenarioId } = props.model
   switch (engine) {

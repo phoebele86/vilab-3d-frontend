@@ -9,7 +9,6 @@ export const Formula = ({ value, className }: FormulaProps) => (
   </span>
 )
 
-// "CH4 + 2O2 -> CO2 + 2H2O": leading digits are coefficients, the rest are subscripts.
 export const EquationText = ({ value, className }: FormulaProps) => {
   const [left = '', right = ''] = value.split('->')
   const renderSide = (side: string) =>

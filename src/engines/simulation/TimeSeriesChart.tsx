@@ -17,7 +17,6 @@ type TimeSeriesChartProps = {
   time: number
 }
 
-// Plots the scenario's pure time model from 0 up to the current time on fixed axes.
 export const TimeSeriesChart = ({ scenarioId, timeModel, values, time }: TimeSeriesChartProps) => {
   const { t } = useTranslation()
   const { text } = useScenarioText(scenarioId)

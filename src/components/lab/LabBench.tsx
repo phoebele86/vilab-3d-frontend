@@ -8,7 +8,6 @@ const LEG_POSITIONS: [number, number][] = [
   [4.3, 1.85],
 ]
 
-// Bench top surface sits at y = 0
 export const LabBench = () => (
   <group>
     <mesh position={[0, -0.12, 0]} receiveShadow>

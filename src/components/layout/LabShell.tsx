@@ -17,11 +17,8 @@ type LabShellProps = {
 
 type AsideTab = 'lab' | 'assistant'
 
-// Full-height lab layout: 3D scene on the chalkboard, controls on notebook paper.
 export const LabShell = ({ title, lessonLabel, toolbar, scene, panel, assistant }: LabShellProps) => {
   const { t } = useTranslation()
-  // The assistant mounts on first open (its chunk is heavy), then stays mounted so the draft
-  // and a reply in progress survive switching tabs.
   const [{ tab, hasOpenedAssistant }, setAside] = useState({ tab: 'lab' as AsideTab, hasOpenedAssistant: false })
   const selectTab = (next: AsideTab) =>
     setAside((current) => ({ tab: next, hasOpenedAssistant: current.hasOpenedAssistant || next === 'assistant' }))
@@ -57,7 +54,6 @@ export const LabShell = ({ title, lessonLabel, toolbar, scene, panel, assistant 
               />
             </div>
           )}
-          {/* Hidden rather than unmounted so switching tabs keeps the panel's inputs. */}
           <div hidden={tab !== 'lab'} className="min-h-0 flex-1 overflow-y-auto px-5 py-6 lg:px-6">
             {panel}
           </div>

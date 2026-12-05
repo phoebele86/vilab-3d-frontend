@@ -79,7 +79,6 @@ export const Station = ({
         <group position={[0, 0.08, 0]}>{children}</group>
       </group>
 
-      {/* A fixed portal target avoids drei unmounting the first label when the canvas event source changes */}
       <Html position={[0, labelHeight, 0]} center zIndexRange={[20, 0]} portal={labelLayer}>
         <button
           type="button"

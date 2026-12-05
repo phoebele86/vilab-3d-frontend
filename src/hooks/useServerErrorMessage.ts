@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { getJson } from '@/lib/api'
 
-// The Vite proxy answers 500 when the backend is down, so only a health check can tell
-// "server unreachable" apart from "server running but failing". Null while still checking.
 export const useServerErrorMessage = (hasError: boolean) => {
   const { t } = useTranslation()
   const { isSuccess, isError } = useQuery({

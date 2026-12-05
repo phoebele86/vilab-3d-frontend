@@ -34,7 +34,6 @@ const EnergyBar = ({ x, color, label, barRef }: EnergyBarProps) => (
       <boxGeometry args={[0.22, BAR_HEIGHT, 0.02]} />
       <meshStandardMaterial color="#eef1e8" transparent opacity={0.15} />
     </mesh>
-    {/* Unit-height box scaled each frame; its origin sits at the bottom of the bar. */}
     <mesh ref={barRef} position={[0, 0, 0]}>
       <boxGeometry args={[0.2, 1, 0.12]} />
       <meshStandardMaterial color={color} />

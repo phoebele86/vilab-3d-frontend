@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next'
 
 import { MAX_QUESTION_LENGTH } from '@/lib/chat'
+import type { ChatFailure } from '@/stores/chatStore'
 
-// Maps the backend's stable chat error codes (plus client-side "network") to localized messages.
 export const useChatErrorMessage = () => {
   const { t } = useTranslation()
 
-  return (code: string) => {
+  return ({ code, model }: Pick<ChatFailure, 'code' | 'model'>) => {
     switch (code) {
       case 'llm_unavailable':
         return t('chat.errors.llmUnavailable')
+      case 'model_missing':
+        return t('chat.errors.modelMissing', { model: model ?? '' })
       case 'message_too_long':
         return t('chat.errors.messageTooLong', { max: MAX_QUESTION_LENGTH })
       case 'unknown_lesson':

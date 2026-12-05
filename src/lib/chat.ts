@@ -1,13 +1,16 @@
 import { API_BASE, createApiError, isRecord, readApiError } from '@/lib/api'
 import { splitSseEvents } from '@/lib/sse'
-import type { ChatRequest } from '@/types/api'
+import type { ChatAction, ChatRequest, ChatSource } from '@/types/api'
 
-// Mirrors MAX_MESSAGE_CHARS in the backend chat service.
 export const MAX_QUESTION_LENGTH = 1000
+
+const ACTION_NAMES: ReadonlySet<string> = new Set<ChatAction['name']>(['highlight_structure', 'set_parameters'])
 
 type StreamChatOptions = {
   signal: AbortSignal
   onDelta: (text: string) => void
+  onSources: (sources: ChatSource[]) => void
+  onAction: (action: ChatAction) => void
 }
 
 const readField = (data: string, key: string) => {
@@ -16,8 +19,22 @@ const readField = (data: string, key: string) => {
   return typeof value === 'string' ? value : ''
 }
 
-// POST with a streamed body, which EventSource cannot do, so the SSE stream is read by hand.
-export const streamChat = async (request: ChatRequest, { signal, onDelta }: StreamChatOptions) => {
+const readSources = (data: string): ChatSource[] => {
+  const payload: unknown = JSON.parse(data)
+  return isRecord(payload) && Array.isArray(payload.sources) ? (payload.sources as ChatSource[]) : []
+}
+
+const readAction = (data: string): ChatAction | null => {
+  const payload: unknown = JSON.parse(data)
+  return isRecord(payload) && typeof payload.name === 'string' && ACTION_NAMES.has(payload.name)
+    ? (payload as ChatAction)
+    : null
+}
+
+export const streamChat = async (
+  request: ChatRequest,
+  { signal, onDelta, onSources, onAction }: StreamChatOptions,
+) => {
   const response = await fetch(`${API_BASE}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -34,12 +51,14 @@ export const streamChat = async (request: ChatRequest, { signal, onDelta }: Stre
     const { events, rest } = splitSseEvents(buffer + chunk.value)
     buffer = rest
     for (const { event, data } of events) {
+      if (event === 'sources') onSources(readSources(data))
       if (event === 'delta') onDelta(readField(data, 'text'))
+      const action = event === 'action' ? readAction(data) : null
+      if (action) onAction(action)
       if (event === 'done') isDone = true
       if (event === 'error') throw createApiError({ status: response.status, detail: { code: readField(data, 'code') } })
     }
     chunk = await reader.read()
   }
-  // A stream that closes without "done" was cut off (proxy timeout, server restart), not finished.
   if (!isDone) throw createApiError({ status: response.status, detail: { code: 'stream_interrupted' } })
 }

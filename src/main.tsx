@@ -20,7 +20,6 @@ if (!rootElement) throw new Error('Root element #root not found')
 
 createRoot(rootElement).render(
   <StrictMode>
-    {/* Put antd styles in @layer antd so Tailwind utilities can override them */}
     <StyleProvider layer>
       <QueryClientProvider client={queryClient}>
         <App />

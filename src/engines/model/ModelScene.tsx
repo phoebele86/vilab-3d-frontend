@@ -1,6 +1,6 @@
-import { Bounds, OrbitControls, useGLTF } from '@react-three/drei'
+import { Bounds, OrbitControls, useBounds, useGLTF } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box3, Mesh, MeshStandardMaterial, Vector3, type Group, type Object3D } from 'three'
 
 import { SceneCanvas, SceneLabel } from '@/components/common/SceneCanvas'
@@ -19,6 +19,11 @@ const findStructure = (object: Object3D | null, names: Set<string>): string | nu
 const isInside = (object: Object3D | null, name: string): boolean =>
   object !== null && (object.name === name || isInside(object.parent, name))
 
+export type FocusRequest = {
+  node: string
+  requestId: number
+}
+
 type ModelPartsProps = {
   path: string
   structures: ModelStructure[]
@@ -26,26 +31,36 @@ type ModelPartsProps = {
   hovered: string | null
   explode: number
   isIsolated: boolean
+  focusRequest: FocusRequest | null
   onHover: (node: string | null) => void
   onSelect: (node: string | null) => void
 }
 
-const ModelParts = ({ path, structures, selected, hovered, explode, isIsolated, onHover, onSelect }: ModelPartsProps) => {
+const ModelParts = ({
+  path,
+  structures,
+  selected,
+  hovered,
+  explode,
+  isIsolated,
+  focusRequest,
+  onHover,
+  onSelect,
+}: ModelPartsProps) => {
   const localize = useLocalizedText()
+  const bounds = useBounds()
   const { scene: source } = useGLTF(assetUrl(path))
   const names = useMemo(() => new Set(structures.map(({ node }) => node)), [structures])
   const labelAnchor = useRef<Group>(null)
 
   const { scene, parts } = useMemo(() => {
     const scene = source.clone(true)
-    // Parts share materials by category, so each mesh gets its own copy before highlighting.
     scene.traverse((object) => {
       if (object instanceof Mesh) object.material = (object.material as MeshStandardMaterial).clone()
     })
     scene.updateMatrixWorld(true)
     const centre = boundingBox.setFromObject(scene).getCenter(new Vector3())
 
-    // Only leaf structures move apart; a group such as "right-lung" moves with its lobes.
     const leaves = [...names].filter((name) =>
       [...names].every((other) => other === name || !scene.getObjectByName(name)?.getObjectByName(other)),
     )
@@ -80,6 +95,15 @@ const ModelParts = ({ path, structures, selected, hovered, explode, isIsolated, 
   }, [scene, selected, hovered, isIsolated])
 
   useEffect(() => () => void (document.body.style.cursor = ''), [])
+
+  const focusOn = useEffectEvent((node: string) => {
+    const target = scene.getObjectByName(node)
+    if (target) bounds.refresh(target).clip().fit()
+  })
+
+  useEffect(() => {
+    if (focusRequest) focusOn(focusRequest.node)
+  }, [focusRequest])
 
   useFrame(() => {
     const target = selected ? scene.getObjectByName(selected) : null
@@ -116,7 +140,6 @@ const ModelParts = ({ path, structures, selected, hovered, explode, isIsolated, 
 }
 
 export const ModelScene = (props: ModelPartsProps) => (
-  // Models are in metres (a heart is ~15 cm), so the near plane must sit close to the camera.
   <SceneCanvas
     camera={{ position: [0, 0, 0.6], fov: 40, near: 0.01, far: 20 }}
     dpr={[1, 2]}

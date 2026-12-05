@@ -20,7 +20,6 @@ export const MoleculeScenario = ({ model, lessonLabel, toolbar, assistant }: Lab
   const localize = useLocalizedText()
   const getErrorMessage = useChemistryErrorMessage()
   const formulas = readFormulas(model.config)
-  // Bond count equals valence only for the common substances listed in the lesson
   const showValence = model.config.showValence === true
   const [selected, setSelected] = useState(formulas.at(0) ?? 'H2O')
   const [showLabels, setShowLabels] = useState(true)

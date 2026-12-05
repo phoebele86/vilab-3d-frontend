@@ -158,6 +158,32 @@ export interface components {
              * @enum {string}
              */
             language: "vi" | "en";
+            context?: components["schemas"]["LabContext"] | null;
+        };
+        /** ChatSource */
+        ChatSource: {
+            /** Number */
+            number: number;
+            /** Lesson Slug */
+            lesson_slug: string;
+            lesson_title: components["schemas"]["LocalizedText"];
+            /** Grade */
+            grade: number;
+            /** Lesson No */
+            lesson_no: number;
+            /** Heading */
+            heading: string;
+        };
+        /** ChatSourcesEvent */
+        ChatSourcesEvent: {
+            /** Sources */
+            sources: components["schemas"]["ChatSource"][];
+        };
+        /** ChatStreamPayloads */
+        ChatStreamPayloads: {
+            sources: components["schemas"]["ChatSourcesEvent"];
+            /** Action */
+            action: components["schemas"]["HighlightStructureAction"] | components["schemas"]["SetParametersAction"];
         };
         /** ChatTurn */
         ChatTurn: {
@@ -173,6 +199,64 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HighlightStructureAction */
+        HighlightStructureAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "highlight_structure";
+            /** Node */
+            node: string;
+        };
+        /** LabContext */
+        LabContext: {
+            /** Selected Structure */
+            selected_structure?: string | null;
+            /**
+             * Parameters
+             * @default []
+             */
+            parameters: components["schemas"]["LabParameter"][];
+            /**
+             * Readouts
+             * @default []
+             */
+            readouts: components["schemas"]["LabReadout"][];
+        };
+        /** LabParameter */
+        LabParameter: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "number" | "choice" | "toggle";
+            /** Value */
+            value: number | string | boolean;
+            /** Min */
+            min?: number | null;
+            /** Max */
+            max?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Options */
+            options?: string[] | null;
+        };
+        /** LabReadout */
+        LabReadout: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number | null;
+            /** Unit */
+            unit?: string | null;
         };
         /** LessonDetail */
         LessonDetail: {
@@ -307,6 +391,18 @@ export interface components {
             atoms: components["schemas"]["ReactionAtom"][];
             /** Bonds */
             bonds: components["schemas"]["Bond"][];
+        };
+        /** SetParametersAction */
+        SetParametersAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "set_parameters";
+            /** Values */
+            values: {
+                [key: string]: number | string | boolean;
+            };
         };
         /** Species */
         Species: {
@@ -531,12 +627,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description SSE stream. Events: `sources` (ChatSourcesEvent, optional, first), `delta` {"text"}, `action` (ChatAction, after the text), then `done` {} or `error` {"code"}. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ChatStreamPayloads"];
+                };
             };
             /** @description Validation Error */
             422: {

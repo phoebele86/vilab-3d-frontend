@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 
 import { ModelViewer } from '@/components/viewer/ModelViewer'
 
-// Renders any asset by its relative path, e.g. /models/biology/heart.glb
 export const ModelPage = () => {
   const { t } = useTranslation()
   const { '*': path = '' } = useParams()

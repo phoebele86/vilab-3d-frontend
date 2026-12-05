@@ -9,7 +9,6 @@ type ModelViewerProps = {
 }
 
 const Model = ({ path }: ModelViewerProps) => {
-  // useGLTF decodes Draco and meshopt compressed files
   const { scene } = useGLTF(assetUrl(path))
   return <primitive object={scene} />
 }
@@ -19,7 +18,6 @@ export const ModelViewer = ({ path }: ModelViewerProps) => (
     <ambientLight intensity={0.6} />
     <directionalLight position={[2, 2, 2]} intensity={1.5} />
     <Suspense fallback={null}>
-      {/* Fit any model to the view regardless of its original scale */}
       <Bounds fit clip observe margin={1.2}>
         <Center>
           <Model path={path} />

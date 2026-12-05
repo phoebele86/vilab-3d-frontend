@@ -10,7 +10,6 @@ import { paperTheme } from '@/theme/antdTheme'
 
 const BOARD_FALLBACK = <div className="bg-board h-dvh" />
 
-// Pages with a 3D scene load lazily so Three.js stays out of the home page bundle.
 const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
   { path: '/lab', element: <LabIndexPage /> },

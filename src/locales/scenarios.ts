@@ -8,7 +8,6 @@ import { mechanicsText } from '@/features/physics/mechanics/locale'
 import { opticsText } from '@/features/physics/optics/locale'
 import { wavesText } from '@/features/physics/waves/locale'
 
-// Each scenario pack keeps its text next to its code; this merges them under `scenarios.<scenario id>`.
 export const scenarioText = {
   vi: {
     ...opticsText.vi,

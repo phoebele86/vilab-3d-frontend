@@ -12,7 +12,6 @@ export const useAnimationFrame = (onFrame: (deltaSeconds: number) => void, isAct
     let frame = 0
     let previous = performance.now()
     const loop = (now: number) => {
-      // Cap the step so a background tab does not jump the simulation forward.
       callback.current(Math.min((now - previous) / 1000, 0.1))
       previous = now
       frame = requestAnimationFrame(loop)

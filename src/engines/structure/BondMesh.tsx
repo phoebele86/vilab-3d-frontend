@@ -1,7 +1,6 @@
 import type { Ref } from 'react'
 import type { Group, Material } from 'three'
 
-// Parallel sticks for single, double and triple bonds, offset sideways from the bond axis.
 const BOND_OFFSETS: Record<number, number[]> = { 1: [0], 2: [-0.09, 0.09], 3: [-0.13, 0, 0.13] }
 
 type BondMeshProps = {

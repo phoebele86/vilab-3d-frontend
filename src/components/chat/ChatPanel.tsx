@@ -65,7 +65,7 @@ export const ChatPanel = ({ lessonSlug, modelKey }: ChatPanelProps) => {
           <Alert
             type="error"
             showIcon
-            title={getErrorMessage(failure.code)}
+            title={getErrorMessage(failure)}
             action={
               <Button size="small" onClick={retry}>
                 {t('chat.retry')}

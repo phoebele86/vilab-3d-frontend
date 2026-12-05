@@ -21,7 +21,6 @@ export const paperTheme: ThemeConfig = {
   },
 }
 
-// Nested theme for components placed on the chalkboard background
 export const boardTheme: ThemeConfig = {
   token: {
     colorPrimary: '#eef1e8',

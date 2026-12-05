@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 
-// The equation is shared by the panel that picks it and the scene that animates it.
 type ReactionEquationState = {
   equation: string | null
   setEquation: (equation: string) => void

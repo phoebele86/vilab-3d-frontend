@@ -61,7 +61,6 @@ export const BiologyStation = ({ reducedMotion }: StationModelProps) => {
       ))}
 
       {RUNGS.map(({ y, angle, base, pair }) => (
-        // Rotating by -angle around y maps (x, 0, 0) onto the strand point at that angle
         <group key={y} position={[0, y, 0]} rotation={[0, -angle, 0]}>
           {[
             { x: RADIUS / 2, color: BASE_COLORS[base] },

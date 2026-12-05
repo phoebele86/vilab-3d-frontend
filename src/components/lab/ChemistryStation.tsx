@@ -7,7 +7,6 @@ import type { StationModelProps } from '@/components/lab/types'
 
 type Point = [number, number, number]
 
-// Erlenmeyer flask cross-section as [radius, height]
 const FLASK_PROFILE: [number, number][] = [
   [0.001, 0],
   [0.6, 0],
@@ -32,7 +31,6 @@ const LIQUID_PROFILE: [number, number][] = [
 
 const toPoints = (profile: [number, number][]) => profile.map(([x, y]) => new Vector2(x, y))
 
-// Deterministic pseudo-random so bubbles stay identical between renders
 const seeded = (index: number, salt: number) => {
   const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453
   return value - Math.floor(value)
@@ -99,7 +97,6 @@ const Bond = ({ from, to }: { from: Point; to: Point }) => {
   )
 }
 
-// H–O–H bond angle of water is about 104.5°
 const HALF_BOND_ANGLE = (104.5 / 2) * (Math.PI / 180)
 const BOND_LENGTH = 0.42
 const OXYGEN: Point = [0, 0, 0]

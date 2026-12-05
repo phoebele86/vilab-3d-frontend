@@ -3,7 +3,6 @@ import type { MoleculeStructure } from '@/types/api'
 export type ElementFact = {
   symbol: string
   count: number
-  // Sum of bond orders around one atom, i.e. its valence in this molecule
   bondsPerAtom: number
 }
 

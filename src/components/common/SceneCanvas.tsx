@@ -4,8 +4,6 @@ import { createContext, useContext, useRef, type ComponentProps, type RefObject 
 
 const LabelLayerContext = createContext<RefObject<HTMLDivElement | null> | null>(null)
 
-// drei <Html> unmounts its first label when the canvas event source changes during setup,
-// so every label renders into this fixed overlay instead.
 export const SceneCanvas = ({ children, ...canvasProps }: CanvasProps) => {
   const labelLayer = useRef<HTMLDivElement>(null)
 

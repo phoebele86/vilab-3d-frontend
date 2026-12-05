@@ -5,7 +5,6 @@ const direction = new Vector3()
 
 type Point = { x: number; y: number; z: number }
 
-// Stretches a unit-height bond group between two atoms.
 export const orientBond = (group: Group, start: Point, end: Point) => {
   direction.set(end.x - start.x, end.y - start.y, end.z - start.z)
   const length = direction.length()

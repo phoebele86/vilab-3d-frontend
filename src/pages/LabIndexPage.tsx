@@ -12,7 +12,6 @@ import { useServerErrorMessage } from '@/hooks/useServerErrorMessage'
 import { boardTheme } from '@/theme/antdTheme'
 import type { LessonSummary } from '@/types/api'
 
-// Grade nodes use <details> so each branch folds open and closed without extra state.
 const GradeTree = ({ lessons }: { lessons: LessonSummary[] }) => {
   const { t } = useTranslation()
   const localize = useLocalizedText()

@@ -9,7 +9,6 @@ export const REACTION_STAGES = [
   { key: 'products', end: 1 },
 ] as const
 
-// Atoms drift this far outward from their molecule centre while old bonds break.
 const SPREAD = 0.35
 
 export const getBondOpacities = (progress: number) => ({

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { getApiFailure } from '@/lib/api'
 import { streamChat } from '@/lib/chat'
-import { EMPTY_THREAD, useChatStore, type ChatMessage } from '@/stores/chatStore'
+import { EMPTY_THREAD, useChatStore, type ChatFailure, type ChatMessage } from '@/stores/chatStore'
+import { useLabStore } from '@/stores/labStore'
 import type { ChatLanguage, ChatMode } from '@/types/api'
 
 type UseChatStreamOptions = {
@@ -11,11 +12,12 @@ type UseChatStreamOptions = {
   modelKey: string
 }
 
-const toErrorCode = (error: unknown) => {
-  const code = getApiFailure(error)?.detail?.code
-  if (typeof code === 'string') return code
-  // fetch rejects with a TypeError when the server cannot be reached at all.
-  return error instanceof TypeError ? 'network' : 'generic'
+const toFailure = (error: unknown, mode: ChatMode): ChatFailure => {
+  const detail = getApiFailure(error)?.detail
+  if (typeof detail?.code === 'string') {
+    return { code: detail.code, mode, model: typeof detail.model === 'string' ? detail.model : undefined }
+  }
+  return { code: error instanceof TypeError ? 'network' : 'generic', mode }
 }
 
 const toLanguage = (language: string): ChatLanguage => (language.startsWith('en') ? 'en' : 'vi')
@@ -36,16 +38,29 @@ export const useChatStream = ({ lessonSlug, modelKey }: UseChatStreamOptions) =>
     const controller = new AbortController()
     controllerRef.current = controller
     store.startReply(lessonSlug, { id: replyId, role: 'assistant', content: '', mode })
+    const lab = useLabStore.getState()
 
     try {
       await streamChat(
-        { messages: history, lesson_slug: lessonSlug, model_key: modelKey, mode, language: toLanguage(i18n.language) },
-        { signal: controller.signal, onDelta: (text) => store.appendToReply(lessonSlug, replyId, text) },
+        {
+          messages: history,
+          lesson_slug: lessonSlug,
+          model_key: modelKey,
+          mode,
+          language: toLanguage(i18n.language),
+          context: lab.context,
+        },
+        {
+          signal: controller.signal,
+          onDelta: (text) => store.appendToReply(lessonSlug, replyId, text),
+          onSources: (sources) => store.setReplySources(lessonSlug, replyId, sources),
+          onAction: lab.dispatchAction,
+        },
       )
       store.finishReply(lessonSlug, replyId)
     } catch (error) {
       if (controller.signal.aborted) store.finishReply(lessonSlug, replyId)
-      else store.failReply(lessonSlug, replyId, { code: toErrorCode(error), mode })
+      else store.failReply(lessonSlug, replyId, toFailure(error, mode))
     }
   }
 

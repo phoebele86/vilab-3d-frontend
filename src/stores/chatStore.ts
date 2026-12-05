@@ -1,16 +1,17 @@
 import { create } from 'zustand'
 
-import type { ChatMode, ChatTurn } from '@/types/api'
+import type { ChatMode, ChatSource, ChatTurn } from '@/types/api'
 
 export type ChatMessage = ChatTurn & {
   id: string
-  // Set on assistant replies so the panel knows whether "show solution" still makes sense.
   mode?: ChatMode
+  sources?: ChatSource[]
 }
 
 export type ChatFailure = {
   code: string
   mode: ChatMode
+  model?: string
 }
 
 export type ChatThread = {
@@ -24,16 +25,21 @@ type ChatState = {
   addMessage: (threadKey: string, message: ChatMessage) => void
   startReply: (threadKey: string, reply: ChatMessage) => void
   appendToReply: (threadKey: string, replyId: string, text: string) => void
+  setReplySources: (threadKey: string, replyId: string, sources: ChatSource[]) => void
   finishReply: (threadKey: string, replyId: string) => void
   failReply: (threadKey: string, replyId: string, failure: ChatFailure) => void
 }
 
 export const EMPTY_THREAD: ChatThread = { messages: [], isStreaming: false, failure: null }
 
-// Threads live in memory only: the first version is anonymous, so a reload starts a fresh chat.
 export const useChatStore = create<ChatState>()((set) => {
   const updateThread = (threadKey: string, update: (thread: ChatThread) => ChatThread) =>
     set(({ threads }) => ({ threads: { ...threads, [threadKey]: update(threads[threadKey] ?? EMPTY_THREAD) } }))
+  const updateReply = (threadKey: string, replyId: string, update: (reply: ChatMessage) => ChatMessage) =>
+    updateThread(threadKey, (thread) => ({
+      ...thread,
+      messages: thread.messages.map((message) => (message.id === replyId ? update(message) : message)),
+    }))
 
   return {
     threads: {},
@@ -46,12 +52,9 @@ export const useChatStore = create<ChatState>()((set) => {
         failure: null,
       })),
     appendToReply: (threadKey, replyId, text) =>
-      updateThread(threadKey, (thread) => ({
-        ...thread,
-        messages: thread.messages.map((message) =>
-          message.id === replyId ? { ...message, content: message.content + text } : message,
-        ),
-      })),
+      updateReply(threadKey, replyId, (reply) => ({ ...reply, content: reply.content + text })),
+    setReplySources: (threadKey, replyId, sources) =>
+      updateReply(threadKey, replyId, (reply) => ({ ...reply, sources })),
     finishReply: (threadKey, replyId) =>
       updateThread(threadKey, (thread) => ({
         ...thread,

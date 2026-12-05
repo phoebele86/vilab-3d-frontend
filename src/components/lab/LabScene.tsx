@@ -30,7 +30,6 @@ const STATIONS: { key: SubjectKey; position: Point; labelHeight: number; Model: 
   { key: 'biology', position: [2.7, 0, 0.3], labelHeight: 3.0, Model: BiologyStation },
 ]
 
-// halfWidth is how much of the scene must stay visible, so narrow screens pull the camera back
 const VIEWS: Record<LabView, { target: Point; direction: Point; halfWidth: number; minDistance: number }> = {
   all: { target: [0, 1.1, 0], direction: [0, 0.38, 1], halfWidth: 4.5, minDistance: 9 },
   physics: { target: [-2.7, 1.3, 0.3], direction: [-0.18, 0.32, 1], halfWidth: 1.4, minDistance: 4.8 },
@@ -53,7 +52,6 @@ const CameraRig = ({ activeView, reducedMotion }: Omit<LabSceneProps, 'onSelect'
   const isPlaced = useRef(false)
   const aspect = useThree(({ size }) => size.width / Math.max(size.height, 1))
 
-  // Left-drag / one-finger rotate only, so the mouse wheel keeps scrolling the page
   useEffect(() => {
     if (!controls.current) return
     const { ACTION } = CameraControlsImpl

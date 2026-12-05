@@ -1,6 +1,5 @@
 import type { Subject, SubjectKey } from '@/types/subject'
 
-// Display text lives in the locale files; Tailwind classes are written in full so the scanner finds them.
 export const SUBJECTS: Subject[] = [
   {
     key: 'physics',

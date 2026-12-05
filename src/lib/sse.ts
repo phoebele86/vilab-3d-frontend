@@ -17,7 +17,6 @@ const parseBlock = (block: string): SseEvent =>
     { event: 'message', data: '' },
   )
 
-// Network chunks can end mid-event, so the unfinished tail is returned to prefix the next chunk.
 export const splitSseEvents = (buffer: string): { events: SseEvent[]; rest: string } => {
   const blocks = buffer.split('\n\n')
   const rest = blocks.pop() ?? ''

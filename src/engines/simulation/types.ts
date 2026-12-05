@@ -48,7 +48,6 @@ export type ChartSeries = {
   unit: string
 }
 
-// A time-based scenario describes its state as a pure function of time, so the scene and the chart agree.
 export type TimeModel = {
   durationSeconds: number
   series: ChartSeries[]

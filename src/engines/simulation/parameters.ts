@@ -1,4 +1,5 @@
 import type { Parameter, ParameterValue, ParameterValues } from '@/engines/simulation/types'
+import type { LabParameter } from '@/types/api'
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -16,7 +17,6 @@ const coerce = (parameter: Parameter, raw: unknown): ParameterValue | undefined 
   }
 }
 
-// Defaults, then the lesson config, then URL query values; invalid values are ignored.
 export const resolveParameterValues = (
   parameters: Parameter[],
   config: Record<string, unknown>,
@@ -32,3 +32,30 @@ export const resolveParameterValues = (
   )
 
 export const readNumber = (values: ParameterValues, key: string) => Number(values[key] ?? 0)
+
+export const patchParameterValues = (
+  parameters: Parameter[],
+  values: ParameterValues,
+  patch: Record<string, unknown>,
+): ParameterValues =>
+  parameters.reduce<ParameterValues>((next, parameter) => {
+    const value = coerce(parameter, patch[parameter.key])
+    return value === undefined ? next : { ...next, [parameter.key]: value }
+  }, values)
+
+export const toLabParameters = (
+  parameters: Parameter[],
+  values: ParameterValues,
+  getLabel: (key: string) => string,
+): LabParameter[] =>
+  parameters.map((parameter) => {
+    const base = { key: parameter.key, label: getLabel(parameter.key), value: values[parameter.key] ?? parameter.defaultValue }
+    switch (parameter.type) {
+      case 'number':
+        return { ...base, kind: 'number', min: parameter.min, max: parameter.max, unit: parameter.unit }
+      case 'choice':
+        return { ...base, kind: 'choice', options: [...parameter.options] }
+      case 'toggle':
+        return { ...base, kind: 'toggle' }
+    }
+  })

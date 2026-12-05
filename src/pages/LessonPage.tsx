@@ -9,7 +9,6 @@ import { useLocalizedText } from '@/hooks/useLocalizedText'
 import { useServerErrorMessage } from '@/hooks/useServerErrorMessage'
 import { getApiFailure } from '@/lib/api'
 
-// Markdown and KaTeX are heavy, so the chat loads in its own chunk when its tab is first opened.
 const ChatPanel = lazy(() => import('@/components/chat/ChatPanel').then((module) => ({ default: module.ChatPanel })))
 
 const BoardMessage = ({ text }: { text: string }) => {
