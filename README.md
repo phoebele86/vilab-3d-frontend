@@ -52,9 +52,39 @@ npm run dev -- --host    # mở cho điện thoại cùng Wi-Fi
 | `/lab` | Danh sách bài học đã có mô hình 3D (đọc từ API) |
 | `/lessons/<slug>` | Mô hình 3D của một bài, ví dụ `/lessons/9-physics-8` (thấu kính), `/lessons/8-chemistry-2` (phản ứng), `/lessons/8-biology-33` (tim) |
 | `/lessons/9-physics-8?objectDistance=15&focalLength=10` | Mở mô phỏng ở đúng thông số của một bài toán (tên thông số của kịch bản) |
+| `/lessons/<slug>?perf=1` | Hiện bảng đo hiệu năng trên cảnh 3D (xem mục Đo hiệu năng) |
 | `/models/<đường-dẫn>` | Xem một file 3D bất kỳ, ví dụ `/models/biology/heart.glb` |
 
 Trang bài học chọn engine theo `models_3d.engine` và kịch bản theo `models_3d.scenario` (xem `src/engines/index.tsx`).
+
+## Đo hiệu năng
+
+Thêm `?perf=1` vào địa chỉ trang bài học để hiện bảng đo ở góc cảnh 3D (`src/components/common/PerfMeter.tsx`):
+
+| Số liệu | Cách đo |
+| --- | --- |
+| Thời gian tải cảnh | Từ lúc canvas được tạo đến khung hình đầu tiên có lệnh vẽ; với mô hình GLB là lúc mô hình hiện ra |
+| FPS trung bình, FPS 1% thấp nhất | Trong 10 giây sau khi cảnh sẵn sàng; "1% thấp nhất" là FPS trung bình của 1% khung hình chậm nhất, cho biết độ giật |
+| Lượt vẽ, số tam giác | `renderer.info` của three.js |
+| Thiết bị, GPU, file GLB | User agent, số nhân CPU, `WEBGL_debug_renderer_info`, dung lượng và thời gian tải từng file `.glb` |
+
+Quy trình đo cho báo cáo, làm trên từng thiết bị:
+
+1. Mở bài với `?perf=1`. Trong 10 giây đo, thao tác như học sinh: xoay mô hình; với mô hình GLB kéo thanh tách bộ phận;
+   với hoạt cảnh thì để hoạt cảnh chạy.
+2. Bấm **Sao chép kết quả**, hoặc chụp màn hình khối JSON hiện bên dưới. **Đo lại FPS** để đo thêm với thao tác khác.
+3. Các bài nên đo: `8-biology-33` (tim, file GLB lớn nhất), `8-biology-34`, `7-chemistry-6` (mạng tinh thể, nhiều tam giác
+   nhất), `8-chemistry-2` (hoạt cảnh phản ứng), `9-physics-8`, `7-chemistry-2`.
+
+Đo trên điện thoại:
+
+- Cùng Wi-Fi: chạy `npm run dev -- --host`, mở `http://<IP máy tính>:5173/lessons/8-biology-33?perf=1`. Trang mở qua
+  `http` nên trình duyệt chặn nút sao chép, hãy chụp màn hình khối JSON.
+- Qua `https` để dùng được nút sao chép: `brew install cloudflared`, rồi `cloudflared tunnel --url http://localhost:5173`
+  và mở địa chỉ `*.trycloudflare.com` được in ra (Vite đã cho phép tên miền này).
+
+Kích thước GLB trước và sau khi nén meshopt: `npx @gltf-transform/cli copy model.glb model-uncompressed.glb` để giải nén,
+`npx @gltf-transform/cli inspect model.glb` để xem số mesh, số tam giác và số đỉnh.
 
 ## Cấu trúc thư mục
 

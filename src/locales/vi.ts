@@ -266,6 +266,18 @@ export const vi = {
       progress: 'Tiến độ',
     },
   },
+  perf: {
+    title: 'Đo hiệu năng',
+    loading: 'Đang tải cảnh 3D…',
+    sceneReady: 'Thời gian tải cảnh: {{seconds}} s',
+    measuring: 'Đang đo FPS {{seconds}}/{{total}} s, hãy xoay và thao tác như bình thường.',
+    averageFps: 'FPS trung bình: {{value}}',
+    onePercentLow: 'FPS 1% thấp nhất: {{value}}',
+    drawCalls: 'Lượt vẽ: {{calls}}, số tam giác: {{triangles}}',
+    restart: 'Đo lại FPS',
+    copy: 'Sao chép kết quả',
+    copied: 'Đã sao chép',
+  },
   chat: {
     tabs: { lab: 'Thí nghiệm', assistant: 'Hỏi trợ giảng AI' },
     title: 'Trợ giảng AI',

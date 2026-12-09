@@ -267,6 +267,18 @@ export const en: Translation = {
       progress: 'Progress',
     },
   },
+  perf: {
+    title: 'Performance',
+    loading: 'Loading the 3D scene…',
+    sceneReady: 'Scene load time: {{seconds}} s',
+    measuring: 'Measuring FPS {{seconds}}/{{total}} s, rotate and interact as usual.',
+    averageFps: 'Average FPS: {{value}}',
+    onePercentLow: '1% low FPS: {{value}}',
+    drawCalls: 'Draw calls: {{calls}}, triangles: {{triangles}}',
+    restart: 'Measure FPS again',
+    copy: 'Copy results',
+    copied: 'Copied',
+  },
   chat: {
     tabs: { lab: 'Experiment', assistant: 'Ask the AI tutor' },
     title: 'AI tutor',
